@@ -12,7 +12,7 @@ import androidx.core.view.WindowInsetsCompat;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
-import androidx.appcompat.app.AppCompatActivity;
+import android.widget.Toast;
 
 import java.util.Arrays;
 
@@ -40,37 +40,75 @@ public class MainActivity extends AppCompatActivity {
         TextView tvNullCount = findViewById(R.id.tvNullCount);
 
         btnSort.setOnClickListener(v -> {
-            String inputText = arrayInput.getText().toString();
-            String [] parts = inputText.split(", ");
+            String inputText = arrayInput.getText().toString().trim();
+            if (inputText.isEmpty()) {
+                Toast.makeText(this, "Please enter some numbers", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            String[] parts = inputText.split(",");
             Integer[] numbers = new Integer[parts.length];
+            int nullCount = 0;
 
             for (int i = 0; i < parts.length; i++) {
                 String trimmed = parts[i].trim();
                 if (trimmed.isEmpty()) {
                     numbers[i] = null;
-                } else{
+                    nullCount++;
+                } else {
                     try {
                         numbers[i] = Integer.parseInt(trimmed);
-                    }catch (NumberFormatException e) {
+                    } catch (NumberFormatException e) {
                         numbers[i] = null;
+                        nullCount++;
                     }
                 }
             }
 
-            for (int i = 0; i < numbers.length; i++){
-                boolean swapped = false;
-                for (int j = 0; j < numbers.length; j ++) {
-                    if (numbers[j] != null && numbers[j + 1] != null && numbers[j] > numbers[j + 1]) {
-                        int temp = numbers[j];
+            for (int i = 0; i < numbers.length - 1; i++) {
+                for (int j = 0; j < numbers.length - 1 - i; j++) {
+                    if (numbers[j] == null && numbers[j + 1] != null) {
+                        Integer temp = numbers[j];
                         numbers[j] = numbers[j + 1];
                         numbers[j + 1] = temp;
-                        swapped = true;
+                    } else if (numbers[j] != null && numbers[j + 1] != null && numbers[j] > numbers[j + 1]) {
+                        Integer temp = numbers[j];
+                        numbers[j] = numbers[j + 1];
+                        numbers[j + 1] = temp;
                     }
                 }
-                if (!swapped)
-                    break;
             }
+
             tvSortedArray.setText("Sorted Array: " + Arrays.toString(numbers));
+            tvNullCount.setText("Null Values: " + nullCount);
+
+            int validCount = numbers.length - nullCount;
+            if (validCount > 0) {
+                int min = numbers[0];
+                int max = numbers[validCount - 1];
+                double median;
+                if (validCount % 2 == 0) {
+                    median = (numbers[validCount / 2 - 1] + numbers[validCount / 2]) / 2.0;
+                } else {
+                    median = numbers[validCount / 2];
+                }
+                tvMax.setText("Max: " + max);
+                tvMin.setText("Min: " + min);
+                tvMedian.setText("Median: " + median);
+            } else {
+                tvMax.setText("Max: N/A");
+                tvMin.setText("Min: N/A");
+                tvMedian.setText("Median: N/A");
+            }
+        });
+
+        btnReset.setOnClickListener(v -> {
+            arrayInput.setText("");
+            tvSortedArray.setText("Sorted Array: ");
+            tvMax.setText("Max: ");
+            tvMin.setText("Min: ");
+            tvMedian.setText("Median: ");
+            tvNullCount.setText("Null Values: ");
         });
     }
 }
